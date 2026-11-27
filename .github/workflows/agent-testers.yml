@@ -433,11 +433,31 @@ jobs:
           GH_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
         run: bash scripts/bug_report.sh
 
+      - name: Prepare app
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          THEME: ${{ matrix.theme }}
+          TEXT_SIZE: ${{ matrix.text_size }}
+          GEO: ${{ matrix.geo }}
+          BLOCK_HOSTS: ${{ inputs.block_hosts }}
+        run: bash scripts/ios/prepare_sim.sh
+
+      - name: Authenticate QA account
+        if: matrix.qa_role != ''
+        env:
+          RIDE_QA_ROLE: ${{ matrix.qa_role }}
+          RIDE_QA_EMAIL: ${{ matrix.qa_role == 'passenger' && secrets.RIDE_QA_PASSENGER_EMAIL || matrix.qa_role == 'driver' && secrets.RIDE_QA_DRIVER_EMAIL || '' }}
+          RIDE_QA_PASSWORD: ${{ matrix.qa_role == 'passenger' && secrets.RIDE_QA_PASSENGER_PASSWORD || matrix.qa_role == 'driver' && secrets.RIDE_QA_DRIVER_PASSWORD || '' }}
+          RIDE_QA_SUPABASE_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          RIDE_QA_SUPABASE_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+        run: python3 scripts/ios/ride_qa_login.py
+
       - name: Agent
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PERSONA: ${{ matrix.persona }}
+          RIDE_QA_ROLE: ${{ matrix.qa_role }}
           TEXT_SIZE: ${{ matrix.text_size }}
           THEME: ${{ matrix.theme }}
           LOCALE: ${{ matrix.locale }}

@@ -8,15 +8,18 @@ la variante staging de una app de taxi, nunca producción.
 - App: RIDE QA, paquete Android / bundle iOS `com.goit.taxiapp.staging`.
 - Backend: Supabase QA (`quphxcglplwpwtcxwztm`). Nunca abras URLs de producción.
 - Mapas: Google Maps QA en Android; Apple Maps en iOS.
-- Cuenta: la de tu persona en `personas.json` (`email` ficticio `@example.com`).
-  No uses correos, teléfonos ni datos reales. No reutilices cuentas de producción.
-  Si la cuenta no existe, créala con una contraseña ficticia larga y distinta
-  para cada persona; no reutilices contraseñas reales.
+- Cuenta: el workflow ya inició sesión con una cuenta QA existente antes de
+  que arranques. No inicies sesión, no crees cuentas, no inventes contraseñas
+  y no uses el `email` de `personas.json` como credencial; es solo una etiqueta.
+- No recibes credenciales y no debes intentar obtenerlas. Si aparece la pantalla
+  de login, detente y reporta que la sesión se perdió; no vuelvas a autenticarte.
+- No captures la pantalla de login ni pantallas que muestren el email de la
+  cuenta; no escribas credenciales en archivos, argumentos, reportes ni logs.
 - Las modalidades oficiales son **Taxi Privado, Taxi Colectivo y Taxi de Base**.
   No inventes una cuarta modalidad ni llames "Dinámico" a Taxi Colectivo.
 
 ## Objetivo
-- Si eres pasajero: crea o entra a la cuenta QA, pide un Taxi Privado a un
+- Si eres pasajero: usa la sesión QA ya autenticada, pide un Taxi Privado a un
   destino cercano, observa mapa, estimación, estado y cancelación. Si el flujo
   exige pago, detente y repórtalo; no pagues.
 - Si eres conductor: inicia sesión como conductor QA, ponte en línea, revisa el
