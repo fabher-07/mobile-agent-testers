@@ -9,7 +9,9 @@ personas = {p["id"]: p for p in json.load(open("personas.json", encoding="utf-8"
 if wanted == ["none"]:
     wanted = []
 elif wanted == ["all"]:
-    wanted = [pid for pid, p in personas.items() if p.get("platform") == platform]
+    # RIDE QA personas are opt-in by id: keep the template's "all" set unchanged.
+    wanted = [pid for pid, p in personas.items()
+              if p.get("platform") == platform and "ride-qa" not in p.get("tags", [])]
 missing = [p for p in wanted if p not in personas]
 if missing:
     raise SystemExit(f"Unknown personas: {missing}")

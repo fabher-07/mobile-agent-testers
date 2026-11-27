@@ -178,5 +178,49 @@
     "locale": "zh-CN",
     "geo": [31.2304, 121.4737],
     "device": {"simulator": "iPhone 16e", "ios": 18, "text_size": "extra-large", "theme": "light"}
+  },
+  {
+    "id": "ride-pasajero-1",
+    "platform": "android",
+    "tags": ["ride-qa"],
+    "profile": "Pasajera ficticia de RIDE QA, 30 años, viaja sola y usa texto grande; no conoce la app.",
+    "goal": "Crear una cuenta QA, pedir un Taxi Privado a un destino cercano, revisar mapa y estado, y cancelar sin pagar.",
+    "locale": "es-MX",
+    "geo": [19.4326, -99.1332],
+    "email": "ride-pasajero-1@example.com",
+    "device": {"name": "Pixel 6, Android 13", "profile": "pixel_6", "android_api": 33, "font_scale": 1.15, "theme": "light"}
+  },
+  {
+    "id": "ride-conductor-1",
+    "platform": "android",
+    "tags": ["ride-qa"],
+    "profile": "Conductor ficticio de RIDE QA, 40 años, trabaja de noche y revisa la navegación.",
+    "goal": "Iniciar sesión como conductor QA, conectarse, revisar el mapa y el estado de solicitudes sin aceptar pagos ni liquidar.",
+    "locale": "es-MX",
+    "geo": [19.4326, -99.1332],
+    "email": "ride-conductor-1@example.com",
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "ride-pasajero-1-ios",
+    "platform": "ios",
+    "tags": ["ride-qa"],
+    "profile": "Pasajera ficticia de RIDE QA, 30 años, viaja sola y usa texto grande; no conoce la app.",
+    "goal": "Crear una cuenta QA, pedir un Taxi Privado a un destino cercano, revisar mapa y estado, y cancelar sin pagar.",
+    "locale": "es-MX",
+    "geo": [19.4326, -99.1332],
+    "email": "ride-pasajero-1-ios@example.com",
+    "device": {"name": "iPhone 16, iOS 18", "simulator": "iPhone 16", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "ride-conductor-1-ios",
+    "platform": "ios",
+    "tags": ["ride-qa"],
+    "profile": "Conductor ficticio de RIDE QA, 40 años, trabaja de noche y revisa la navegación.",
+    "goal": "Iniciar sesión como conductor QA, conectarse, revisar el mapa y el estado de solicitudes sin aceptar pagos ni liquidar.",
+    "locale": "es-MX",
+    "geo": [19.4326, -99.1332],
+    "email": "ride-conductor-1-ios@example.com",
+    "device": {"name": "iPhone 15, iOS 17", "simulator": "iPhone 15", "ios": 17, "text_size": "medium", "theme": "dark"}
   }
 ]

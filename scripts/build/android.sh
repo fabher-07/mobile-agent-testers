@@ -3,6 +3,7 @@
 # Usage: bash scripts/build/android.sh <app dir> <framework|auto>
 # Env (optional): BUILD_COMMAND + ARTIFACT (custom build or prebuilt app),
 #   BUILD_ARGS / BUILD_ARGS_SECRET (extra arguments for the automatic build: scripts/build/args.sh)
+#   EXPO_PREBUILD_HOOK: script run after expo prebuild and before Gradle (RIDE QA).
 # Output: $GITHUB_WORKSPACE/app.apk. All tool output goes to results/build-android.log
 set -uo pipefail
 ROOT=${GITHUB_WORKSPACE:-$PWD}; mkdir -p "$ROOT/results"; LOG="$ROOT/results/build-android.log"
@@ -28,6 +29,9 @@ else build_args || exit 1; case "$FW" in
     OUT=$(ls build/app/outputs/flutter-apk/*debug*.apk 2>/dev/null | head -1) ;;
   expo)
     npm_install; q env CI=1 npx expo prebuild --platform android --no-install || fail
+    # Optional hook between prebuild and Gradle: RIDE QA installs its staging
+    # google-services.json here, from a secret, never from the repository.
+    if [ -n "${EXPO_PREBUILD_HOOK:-}" ]; then q bash "$EXPO_PREBUILD_HOOK" || fail; fi
     (cd android && q ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}) || fail; OUT=$(apk android release) ;;
   react-native)
     npm_install; (cd android && q ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}) || fail; OUT=$(apk android release) ;;

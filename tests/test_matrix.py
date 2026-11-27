@@ -39,8 +39,18 @@ def job(name):
 class Matrix(unittest.TestCase):
     def test_all_takes_every_persona_of_the_platform(self):
         for platform in ("android", "ios"):
-            expected = [p["id"] for p in PERSONAS if p["platform"] == platform]
+            expected = [p["id"] for p in PERSONAS
+                        if p["platform"] == platform and "ride-qa" not in p.get("tags", [])]
             self.assertEqual([r["persona"] for r in rows(platform, "all")], expected)
+
+    def test_ride_qa_personas_are_opt_in(self):
+        ids = [p["id"] for p in PERSONAS if "ride-qa" in p.get("tags", [])]
+        self.assertIn("ride-pasajero-1", ids)
+        self.assertIn("ride-conductor-1", ids)
+        for platform in ("android", "ios"):
+            all_ids = [r["persona"] for r in rows(platform, "all")]
+            self.assertNotIn("ride-pasajero-1", all_ids)
+            self.assertNotIn("ride-conductor-1", all_ids)
 
     def test_none_and_empty_skip_the_platform(self):
         self.assertEqual(rows("ios", "none"), [])

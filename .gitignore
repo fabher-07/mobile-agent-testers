@@ -1,5 +1,7 @@
 # Never commit the private key that decrypts results
 *_private.pem
+*-private.pem
+*private*.pem
 *.key
 /runs/
 node_modules/

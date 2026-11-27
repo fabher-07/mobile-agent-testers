@@ -3,6 +3,7 @@
 # Everything readable (build logs, screenshots, reports) is encrypted with
 # results_public.pem before upload, because logs of a public repo are public.
 # Decrypt on your machine with: bash scripts/collect.sh <run id>
+# RIDE QA is opt-in: -f ride_qa=true. The default path stays generic.
 name: Agent testers
 
 on:
@@ -63,6 +64,10 @@ on:
         description: Record each phone's screen (encrypted with the results)
         type: boolean
         default: false
+      ride_qa:
+        description: "RIDE QA only: expo prebuild, staging IDs, Supabase QA + Firebase QA + JWT checks. Leave false for the generic template"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,6 +85,23 @@ jobs:
       - name: Check setup
         run: |
           test -s results_public.pem || { echo "::error::results_public.pem is missing: run ./setup.sh first"; exit 1; }
+      - name: RIDE QA preflight
+        if: inputs.ride_qa
+        env:
+          FRAMEWORK: ${{ inputs.framework }}
+          APP_ID: ${{ inputs.app_id }}
+          CUSTOM_ANDROID: ${{ inputs.android_build }}
+          CUSTOM_IOS: ${{ inputs.ios_build }}
+          APP_VARIANT: staging
+          EXPO_PUBLIC_APP_VARIANT: staging
+          EXPO_PUBLIC_SUPABASE_QA_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_QA_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.RIDE_QA_GOOGLE_MAPS_API_KEY }}
+          RIDE_QA_GOOGLE_SERVICES_JSON: ${{ secrets.RIDE_QA_GOOGLE_SERVICES_JSON }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bash scripts/ride_qa_preflight.sh
       - id: m
         env:
           A: ${{ inputs.android_personas }}
@@ -92,7 +114,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.android != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -114,7 +136,43 @@ jobs:
           path: ~/.npm
           key: npm-android-${{ hashFiles('**/package-lock.json') }}
           restore-keys: npm-android-
+      - name: Validate RIDE QA environment
+        if: inputs.ride_qa
+        env:
+          FRAMEWORK: ${{ inputs.framework }}
+          APP_ID: ${{ inputs.app_id }}
+          CUSTOM_ANDROID: ${{ inputs.android_build }}
+          CUSTOM_IOS: ${{ inputs.ios_build }}
+          APP_VARIANT: staging
+          EXPO_PUBLIC_APP_VARIANT: staging
+          EXPO_PUBLIC_SUPABASE_QA_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_QA_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.RIDE_QA_GOOGLE_MAPS_API_KEY }}
+          RIDE_QA_GOOGLE_SERVICES_JSON: ${{ secrets.RIDE_QA_GOOGLE_SERVICES_JSON }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bash scripts/ride_qa_preflight.sh
+      - name: Build APK — RIDE QA (expo prebuild, staging IDs)
+        if: inputs.ride_qa
+        env:
+          APP_DIR: ${{ inputs.source_repo != '' && format('src/{0}', inputs.app_dir) || inputs.app_dir }}
+          BUILD_COMMAND: ""
+          BUILD_ARGS: ""
+          APP_VARIANT: staging
+          EXPO_PUBLIC_APP_VARIANT: staging
+          EXPO_PUBLIC_SUPABASE_QA_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_QA_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.RIDE_QA_GOOGLE_MAPS_API_KEY }}
+          RIDE_QA_GOOGLE_SERVICES_JSON: ${{ secrets.RIDE_QA_GOOGLE_SERVICES_JSON }}
+          EXPO_PREBUILD_HOOK: ${{ github.workspace }}/scripts/ride_qa_firebase.sh
+          ARTIFACT: ""
+        run: bash scripts/build/android.sh "$APP_DIR" expo
+      - name: Verify RIDE QA APK
+        if: inputs.ride_qa
+        run: bash scripts/ride_qa_verify_android.sh app.apk
       - name: Build APK (any framework, log kept private)
+        if: ${{ !inputs.ride_qa }}
         env:
           APP_DIR: ${{ inputs.source_repo != '' && format('src/{0}', inputs.app_dir) || inputs.app_dir }}
           BUILD_COMMAND: ${{ inputs.android_build }}
@@ -138,7 +196,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -162,7 +220,44 @@ jobs:
             ~/Library/Caches/CocoaPods
           key: npm-pods-ios-${{ hashFiles('**/package-lock.json') }}
           restore-keys: npm-pods-ios-
+      - name: Validate RIDE QA environment
+        if: inputs.ride_qa
+        env:
+          FRAMEWORK: ${{ inputs.framework }}
+          APP_ID: ${{ inputs.app_id }}
+          CUSTOM_ANDROID: ${{ inputs.android_build }}
+          CUSTOM_IOS: ${{ inputs.ios_build }}
+          APP_VARIANT: staging
+          EXPO_PUBLIC_APP_VARIANT: staging
+          EXPO_PUBLIC_SUPABASE_QA_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_QA_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.RIDE_QA_GOOGLE_MAPS_API_KEY }}
+          RIDE_QA_GOOGLE_SERVICES_JSON: ${{ secrets.RIDE_QA_GOOGLE_SERVICES_JSON }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bash scripts/ride_qa_preflight.sh
+      - name: Build Simulator .app — RIDE QA (expo prebuild, staging IDs)
+        if: inputs.ride_qa
+        env:
+          APP_DIR: ${{ inputs.source_repo != '' && format('src/{0}', inputs.app_dir) || inputs.app_dir }}
+          BUILD_COMMAND: ""
+          BUILD_ARGS: ""
+          APP_VARIANT: staging
+          EXPO_PUBLIC_APP_VARIANT: staging
+          EXPO_PUBLIC_SUPABASE_QA_URL: ${{ secrets.RIDE_QA_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_QA_ANON_KEY: ${{ secrets.RIDE_QA_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.RIDE_QA_GOOGLE_MAPS_API_KEY }}
+          RIDE_SIMULATOR_BUILD: "1"
+          ARTIFACT: ""
+          IOS_SCHEME: ""
+          IOS_CONFIGURATION: Release
+        run: bash scripts/build/ios.sh "$APP_DIR" expo
+      - name: Verify RIDE QA .app
+        if: inputs.ride_qa
+        run: bash scripts/ride_qa_verify_ios.sh app-ios.tgz
       - name: Build Simulator .app (any framework, arm64, unsigned, log kept private)
+        if: ${{ !inputs.ride_qa }}
         env:
           APP_DIR: ${{ inputs.source_repo != '' && format('src/{0}', inputs.app_dir) || inputs.app_dir }}
           BUILD_COMMAND: ${{ inputs.ios_build }}
@@ -170,6 +265,7 @@ jobs:
           BUILD_ARGS_SECRET: ${{ secrets.BUILD_ARGS }}
           ARTIFACT: ${{ inputs.ios_app_path }}
           IOS_SCHEME: ${{ vars.IOS_SCHEME }}   # optional repo variable, for projects with several schemes
+          IOS_CONFIGURATION: ${{ vars.IOS_CONFIGURATION }}
         run: bash scripts/build/ios.sh "$APP_DIR" "${{ inputs.framework }}"
       - name: Encrypt .app
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }
