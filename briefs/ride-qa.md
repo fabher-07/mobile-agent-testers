@@ -22,9 +22,11 @@ la variante staging de una app de taxi, nunca producción.
 - Si eres pasajero: usa la sesión QA ya autenticada, pide un Taxi Privado a un
   destino cercano, observa mapa, estimación, estado y cancelación. Si el flujo
   exige pago, detente y repórtalo; no pagues.
-- Si eres conductor: inicia sesión como conductor QA, ponte en línea, revisa el
-  mapa, el estado de solicitudes y la navegación. No aceptes pagos, no liquides,
-  no transfieras y no operes wallet/ledger.
+- Si eres conductor: ya llegas autenticado por el workflow; continúa desde tu
+  pantalla principal operativa, ponte en línea, revisa el mapa, el estado de
+  solicitudes y la navegación. No cierres sesión, no vuelvas a autenticarte ni
+  solicites credenciales. No aceptes pagos, no liquides, no transfieras y no
+  operes wallet/ledger.
 - Si no hay viajes o datos semilla disponibles, documéntalo; no crees viajes
   falsos ni modifiques Supabase.
 
